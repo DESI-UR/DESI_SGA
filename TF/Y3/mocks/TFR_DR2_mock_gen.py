@@ -812,7 +812,9 @@ for k in tqdm(np.arange(0, N_bins-1)):
 #  from data and taking its uncertainty.
 search_tree = KDTree(np.c_[tfrcat['logv_rot'], tfrcat['R_ABSMAG_SB26']])
 search_tree.query([1.5, -20])
-_, idx = search_tree.query([[x, y] for (x,y) in zip(logvrot_mock, Mr_obs_mock)])
+# _, idx = search_tree.query([[x, y] for (x,y) in zip(logvrot_mock, Mr_obs_mock)])
+_, idx = search_tree.query([[x, y] for (x,y) in zip(logvrot_mock, Mr_cos)])
+
 
 logvrot_err_mock = tfrcat['logv_rot_err'][idx].to_numpy()
 Mr_obs_err_mock = mock['R_MAG_SB26_ERR_CORR'].to_numpy()
@@ -822,27 +824,27 @@ Mr_obs_err_mock = mock['R_MAG_SB26_ERR_CORR'].to_numpy()
 #  The drawn values already contain the data's measurement scatter. In each magnitude bin, shrink each galaxy's
 #  deviation from the bin mean by f = sqrt(1 - err^2/var_bin), removing on average its share of measurement noise,
 #  then add new Gaussian noise with its assigned uncertainty. Regenerate any velocities outside 10-1000 km/s.
-for k in np.arange(0, N_bins-1):
-    M_r_min, M_r_max = M_r_bins[k], M_r_bins[k+1]
+# for k in np.arange(0, N_bins-1):
+#     M_r_min, M_r_max = M_r_bins[k], M_r_bins[k+1]
 
-    i = (tfrcat['R_ABSMAG_SB26'] > M_r_min) & (tfrcat['R_ABSMAG_SB26'] <= M_r_max)
-    j = ((Mr_cos > M_r_min) & (Mr_cos <= M_r_max)).to_numpy()
-    if np.sum(j) == 0 or np.sum(i) < 2:
-        continue
+#     i = (tfrcat['R_ABSMAG_SB26'] > M_r_min) & (tfrcat['R_ABSMAG_SB26'] <= M_r_max)
+#     j = ((Mr_cos > M_r_min) & (Mr_cos <= M_r_max)).to_numpy()
+#     if np.sum(j) == 0 or np.sum(i) < 2:
+#         continue
 
-    logvrot_mean = np.mean(tfrcat['logv_rot'][i])
-    logvrot_var = np.var(tfrcat['logv_rot'][i])
+#     logvrot_mean = np.mean(tfrcat['logv_rot'][i])
+#     logvrot_var = np.var(tfrcat['logv_rot'][i])
 
-    f = np.sqrt(np.clip(1 - logvrot_err_mock[j]**2 / logvrot_var, 0, 1))
-    logvrot_core = np.clip(logvrot_mean + f*(logvrot_mock[j] - logvrot_mean), 1, 3)
-    logvrot_mock_slice = logvrot_core + np.random.normal(0, logvrot_err_mock[j])
+#     f = np.sqrt(np.clip(1 - logvrot_err_mock[j]**2 / logvrot_var, 0, 1))
+#     logvrot_core = np.clip(logvrot_mean + f*(logvrot_mock[j] - logvrot_mean), 1, 3)
+#     logvrot_mock_slice = logvrot_core + np.random.normal(0, logvrot_err_mock[j])
 
-    bad_vrot = (logvrot_mock_slice < 1) | (logvrot_mock_slice > 3)
-    while np.any(bad_vrot):
-        logvrot_mock_slice[bad_vrot] = logvrot_core[bad_vrot] + np.random.normal(0, logvrot_err_mock[j][bad_vrot])
-        bad_vrot = (logvrot_mock_slice < 1) | (logvrot_mock_slice > 3)
+#     bad_vrot = (logvrot_mock_slice < 1) | (logvrot_mock_slice > 3)
+#     while np.any(bad_vrot):
+#         logvrot_mock_slice[bad_vrot] = logvrot_core[bad_vrot] + np.random.normal(0, logvrot_err_mock[j][bad_vrot])
+#         bad_vrot = (logvrot_mock_slice < 1) | (logvrot_mock_slice > 3)
 
-    logvrot_mock[j] = logvrot_mock_slice
+#     logvrot_mock[j] = logvrot_mock_slice
 
 mock['LOGVROT_MOCK'] = logvrot_mock
 mock['LOGVROT_ERR_MOCK'] = logvrot_err_mock
