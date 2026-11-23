@@ -1352,6 +1352,7 @@ col39 = fits.Column(name='LOGDIST_ERR',        format='D', array=eta_err_mock.to
 col40 = fits.Column(name='PV_TRUE',            format='D', array=pv_true)
 col41 = fits.Column(name='Y1_COMP',            format='D', array=mock['Y1_COMP'].to_numpy())
 col42 = fits.Column(name='Y3_COMP',            format='D', array=mock['Y3_COMP'].to_numpy())
+col43 = fits.Column(name='SGA_ID',             format='D', array=mock['SGA_ID'].to_numpy())
 
 hdulist = fits.BinTableHDU.from_columns([col00, col01, col02, col03, col04, col05,
                                          col06, col07, col08, col09, col10,
@@ -1360,7 +1361,7 @@ hdulist = fits.BinTableHDU.from_columns([col00, col01, col02, col03, col04, col0
                                          col21, col22, col23, col24, col25,
                                          col26, col27, col28, col29, col30,
                                          col31, col32, col33, col34, col35, col36,
-                                         col37, col38, col39, col40, col41, col42],
+                                         col37, col38, col39, col40, col41, col42, col43],
                                         header=hdr)
 hdulist.writeto(outfile, overwrite=True)
 
